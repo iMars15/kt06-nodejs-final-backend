@@ -1,15 +1,17 @@
-# КТ 4 — Безопасность и тесты
+# КТ 5 — Realtime-чат на Socket.io
 
-Проект построен на базе КТ 3. Реализованы Express REST API, Prisma/PostgreSQL, JWT-аутентификация, RBAC, Helmet, rate limiting и автоматические тесты Jest/Supertest.
+Проект построен на базе КТ 4. В существующий Express API интегрирован WebSocket-чат с JWT-аутентификацией и загрузкой пользователя из PostgreSQL через Prisma.
 
 ## Реализовано
 
-- регистрация и вход с bcrypt;
-- access/refresh JWT и httpOnly cookie;
-- роли USER, MODERATOR и ADMIN;
-- проверка владельца поста;
-- Helmet, ограничение тела 10 КБ и rate limit на логин;
-- 13 тестов, включая регистрацию, вход, RBAC и JWT.
+- Socket.io подключён к Express HTTP-серверу;
+- JWT проверяется при каждом подключении;
+- пользователь загружается из БД, в события не попадает хеш пароля;
+- события `message:send`, `message:new`, `user:online`, `user:offline`;
+- комнаты `room:join`, `room:leave`, `room:message`;
+- новый пользователь получает список пользователей онлайн;
+- сообщения и имена комнат валидируются;
+- автоматические тесты HTTP API и Socket.io.
 
 ## Запуск
 
@@ -18,35 +20,29 @@ cp .env.example .env
 docker compose up --build
 ```
 
-API: `http://localhost:3000`, Swagger: `http://localhost:3000/api/docs`, проверка: `GET /health`.
-
-Локально без Docker:
+Локальный запуск:
 
 ```bash
 npm install
 npx prisma generate
 npx prisma migrate deploy
-npm test
 npm start
 ```
 
-## Маршруты
+Клиент подключается с токеном:
 
-- `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`
-- `GET|POST /api/posts`, `GET|PATCH|DELETE /api/posts/:id`
-- `GET|POST /api/users`, `GET|PATCH|DELETE /api/users/:id`
-- `PATCH /admin/users/:id/role` — только для ADMIN
+```js
+const socket = io('http://localhost:3000', {
+  auth: { token: accessToken }
+});
 
-Для защищённых маршрутов используется `Authorization: Bearer <accessToken>`. Пользователь изменяет и удаляет только свои посты; MODERATOR и ADMIN могут управлять всеми постами, а роль пользователя меняет только ADMIN.
-
-## Socket.io
-
-Токен передаётся в `auth.token`. События: `message:send`, `message:new`, `user:online`, `user:offline`, `room:join`, `room:leave`, `room:message`.
+socket.emit('message:send', 'Привет');
+socket.emit('room:join', 'general');
+socket.emit('room:message', { room: 'general', message: 'Всем привет' });
+```
 
 ## Проверка
 
 ```bash
 npm test
 ```
-
-Тесты покрывают регистрацию, вход, неправильный пароль, защищённый маршрут, ownership, JWT, health и обработку 404.
