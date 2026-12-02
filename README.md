@@ -1,13 +1,15 @@
-# КТ 3–6 — Node.js с использованием фреймворков
+# КТ 4 — Безопасность и тесты
 
-Единый проект, в котором каждая следующая КТ расширяет КТ 3. Реализованы Express REST API, Prisma/PostgreSQL, JWT-аутентификация, RBAC, Socket.io, Swagger, тесты и Docker Compose.
+Проект построен на базе КТ 3. Реализованы Express REST API, Prisma/PostgreSQL, JWT-аутентификация, RBAC, Helmet, rate limiting и автоматические тесты Jest/Supertest.
 
-## Состав КТ
+## Реализовано
 
-- КТ 3: модели User/Post/Tag, CRUD, фильтрация, поиск, пагинация и Joi.
-- КТ 4: access/refresh JWT, httpOnly cookie, роли, ownership, Helmet и rate limit.
-- КТ 5: Socket.io-чат с JWT, комнатами и списком пользователей онлайн.
-- КТ 6: PostgreSQL, Redis, Docker Compose, Swagger и 10 тестов Jest/Supertest.
+- регистрация и вход с bcrypt;
+- access/refresh JWT и httpOnly cookie;
+- роли USER, MODERATOR и ADMIN;
+- проверка владельца поста;
+- Helmet, ограничение тела 10 КБ и rate limit на логин;
+- 13 тестов, включая регистрацию, вход, RBAC и JWT.
 
 ## Запуск
 
