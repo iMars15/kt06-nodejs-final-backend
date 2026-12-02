@@ -1,48 +1,78 @@
-# КТ 5 — Realtime-чат на Socket.io
+# КТ 6 — итоговый backend-проект
 
-Проект построен на базе КТ 4. В существующий Express API интегрирован WebSocket-чат с JWT-аутентификацией и загрузкой пользователя из PostgreSQL через Prisma.
+Полноценный backend блога на Node.js: Express, PostgreSQL, Prisma, JWT, RBAC, Socket.io, Swagger, Jest и Docker Compose.
 
-## Реализовано
+## Возможности
 
-- Socket.io подключён к Express HTTP-серверу;
-- JWT проверяется при каждом подключении;
-- пользователь загружается из БД, в события не попадает хеш пароля;
-- события `message:send`, `message:new`, `user:online`, `user:offline`;
-- комнаты `room:join`, `room:leave`, `room:message`;
-- новый пользователь получает список пользователей онлайн;
-- сообщения и имена комнат валидируются;
-- автоматические тесты HTTP API и Socket.io.
+- связанные модели User, Post и Tag, миграции Prisma;
+- CRUD пользователей и постов;
+- поиск, фильтры и пагинация;
+- регистрация, логин, access/refresh JWT и httpOnly cookie;
+- роли USER, MODERATOR, ADMIN и проверка владельца поста;
+- Joi-валидация, корректные статусы и глобальный error handler;
+- Helmet, ограничение тела запроса и rate limit;
+- realtime-чат Socket.io с JWT и комнатами;
+- Swagger UI со всеми маршрутами и схемами;
+- Docker Compose: app, PostgreSQL и Redis с healthcheck и томами;
+- тесты Jest, Supertest и Socket.io.
 
-## Запуск
+## Запуск через Docker
 
 ```bash
 cp .env.example .env
+```
+
+Замените пароли и JWT-секреты в `.env`, затем:
+
+```bash
 docker compose up --build
 ```
 
-Локальный запуск:
+API: `http://localhost:3000`
+
+Swagger UI: `http://localhost:3000/api/docs`
+
+OpenAPI JSON: `http://localhost:3000/api/docs.json`
+Healthcheck: `http://localhost:3000/health`
+
+## Локальный запуск
 
 ```bash
 npm install
 npx prisma generate
 npx prisma migrate deploy
+npm test
 npm start
 ```
 
-Клиент подключается с токеном:
+## Эндпоинты
 
-```js
-const socket = io('http://localhost:3000', {
-  auth: { token: accessToken }
-});
+| Метод | Путь | Доступ |
+|---|---|---|
+| POST | `/auth/register` | все |
+| POST | `/auth/login` | все |
+| POST | `/auth/refresh` | refresh cookie |
+| POST | `/auth/logout` | все |
+| GET | `/auth/me` | авторизованные |
+| GET | `/api/posts` | все |
+| POST | `/api/posts` | авторизованные |
+| GET | `/api/posts/:id` | все |
+| PATCH, DELETE | `/api/posts/:id` | владелец, MODERATOR, ADMIN |
+| GET | `/api/users` | MODERATOR, ADMIN |
+| GET | `/api/users/:id` | все |
+| POST, PATCH, DELETE | `/api/users...` | ADMIN |
+| PATCH | `/admin/users/:id/role` | ADMIN |
 
-socket.emit('message:send', 'Привет');
-socket.emit('room:join', 'general');
-socket.emit('room:message', { room: 'general', message: 'Всем привет' });
-```
+Фильтры постов: `search`, `published`, `authorId`, `page`, `limit`.
 
-## Проверка
+## Тестирование
 
 ```bash
 npm test
 ```
+
+Тесты проверяют регистрацию, дублирующийся email, логин, JWT, защищённые маршруты, создание и удаление постов, ownership, роли, фильтрацию, пагинацию, Swagger и Socket.io.
+
+## Деплой
+
+В репозитории есть `render.yaml` для Render Blueprint. После подключения репозитория Render создаст web-service и PostgreSQL. Для production нужно также задать `PUBLIC_URL` и при необходимости внешний `REDIS_URL`.

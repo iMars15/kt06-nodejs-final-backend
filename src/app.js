@@ -20,6 +20,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/posts', postsRouter);
 app.use('/admin', adminRouter);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swagger));
+app.get('/api/docs.json', (req, res) => res.json(swagger));
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use(notFound);
 app.use(errorHandler);

@@ -1,7 +1,7 @@
 {
-  "name": "blog-platform-nodejs",
+  "name": "kt06-nodejs-final-backend",
   "version": "2.0.0",
-  "description": "КТ 3–6: Express, Prisma, JWT, Socket.io, Swagger, Docker",
+  "description": "КТ 6: итоговый backend на Express, Prisma, JWT, Socket.io и Docker",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
